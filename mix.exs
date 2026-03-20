@@ -33,7 +33,7 @@ defmodule ExifferCLI.MixProject do
   defp deps() do
     [
       {:burrito, "~> 1.0"},
-      {:exiffer, "~> 0.2.5"},
+      {:exiffer, "~> 0.4.0"},
       {:helpful_options, ">= 0.4.4"}
     ]
   end
