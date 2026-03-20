@@ -1,28 +1,75 @@
-defmodule ExifferCli.MixProject do
+defmodule ExifferCLI.MixProject do
   use Mix.Project
 
-  def project do
+  @app :exiffer_cli
+
+  def project() do
     [
       app: :exiffer_cli,
       version: "0.1.0",
       elixir: "~> 1.19",
-      start_permanent: Mix.env() == :prod,
-      deps: deps()
+      aliases: aliases(),
+      consolidate_protocols: Mix.env() != :test,
+      deps: deps(),
+      elixirc_paths: elixirc_paths(Mix.env()),
+      releases: releases(Mix.env()),
+      start_permanent: Mix.env() == :prod
     ]
   end
 
-  # Run "mix help compile.app" to learn about applications.
-  def application do
+  def application() do
+    if Mix.env() == :test do
+      [
+        extra_applications: [:logger]
+      ]
+    else
+      [
+        mod: {ExifferCLI, []},
+        extra_applications: [:logger]
+      ]
+    end
+  end
+
+  defp deps() do
     [
-      extra_applications: [:logger]
+      {:burrito, "~> 1.0"},
+      {:exiffer, "~> 0.2.5"},
+      {:helpful_options, ">= 0.4.4"}
     ]
   end
 
-  # Run "mix help deps" to learn about dependencies.
-  defp deps do
+  defp elixirc_paths(:test), do: ["lib", "test/support"]
+  defp elixirc_paths(_), do: ["lib"]
+
+  defp aliases() do
     [
-      # {:dep_from_hexpm, "~> 0.3.0"},
-      # {:dep_from_git, git: "https://github.com/elixir-lang/my_dep.git", tag: "0.1.0"}
+      "check.format": "format --check-formatted",
+      check: [
+        "check.format",
+        "cmd mix test"
+      ]
     ]
   end
+
+  defp releases(:prod) do
+    [
+      {
+        @app,
+        [
+          overwrite: true,
+          cookie: "#{@app}_cookie",
+          quiet: true,
+          strip_beams: Mix.env() == :prod,
+          steps: [:assemble, &Burrito.wrap/1],
+          burrito: [
+            targets: [
+              linux: [os: :linux, cpu: :x86_64]
+            ]
+          ]
+        ]
+      }
+    ]
+  end
+
+  defp releases(_env), do: []
 end
