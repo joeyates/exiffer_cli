@@ -6,7 +6,7 @@ defmodule Exiffer.CLI.SetDateTimeTest do
 
   require Logger
 
-  doctest Exiffer.CLI.SetDateTime
+  doctest ExifferCLI.SetDateTime
 
   @moduletag :tmp_dir
 
@@ -16,8 +16,6 @@ defmodule Exiffer.CLI.SetDateTimeTest do
 
     in_tmp_dir(config, fn ->
       opts = %{
-        source: source,
-        destination: "result.jpg",
         year: 2023,
         month: 12,
         day: 20,
@@ -26,12 +24,12 @@ defmodule Exiffer.CLI.SetDateTimeTest do
         second: 8
       }
 
-      Exiffer.CLI.SetDateTime.run(opts)
+      ExifferCLI.SetDateTime.run(source, "result.jpg", opts)
 
       assert_file("result.jpg")
 
       date =
-        fn -> Exiffer.CLI.Read.run(%{filename: "result.jpg", format: "json"}) end
+        fn -> ExifferCLI.Read.run("result.jpg", %{format: "json"}) end
         |> capture_io()
         |> Jason.decode!()
         |> get_in([

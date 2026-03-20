@@ -12,12 +12,16 @@ defmodule ExifferCLI.SetGPS do
   Rewrite an image's GPS metadata.
   """
   def run(source, destination, opts) do
-    Logger.info("Exiffer.CLI.SetGPS.run/4")
+    Logger.info("ExifferCLI.SetGPS.run/4")
     latitude = Map.fetch!(opts, :latitude)
     longitude = Map.fetch!(opts, :longitude)
     altitude = Map.get(opts, :altitude, 0)
 
-    gps = %GPS{latitude: latitude, longitude: longitude, altitude: altitude}
+    gps = %GPS{
+      latitude: latitude,
+      longitude: longitude,
+      altitude: altitude
+    }
 
     :ok = Rewrite.set_gps(source, destination, gps)
   end
