@@ -17,11 +17,12 @@ defmodule ExifferCLI.SetGPS do
     longitude = Map.fetch!(opts, :longitude)
     altitude = Map.get(opts, :altitude, 0)
 
-    gps = %GPS{
-      latitude: latitude,
-      longitude: longitude,
-      altitude: altitude
-    }
+    {:ok, gps} =
+      GPS.parse(%{
+        latitude: latitude,
+        longitude: longitude,
+        altitude: altitude
+      })
 
     :ok = Rewrite.set_gps(source, destination, gps)
   end
