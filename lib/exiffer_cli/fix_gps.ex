@@ -1,9 +1,10 @@
 defmodule ExifferCLI.FixGPS do
   @moduledoc """
-  Fix any errors in the SPG metadata of a JPEG file
+  Fix any errors in the GPS metadata of a JPEG file
   """
 
   alias Exiffer.GPS
+  alias Exiffer.JPEG
   alias Exiffer.Rewrite
 
   require Logger
@@ -16,9 +17,9 @@ defmodule ExifferCLI.FixGPS do
     Logger.debug("ExifferCLI.FixGPS.run/2")
 
     with :ok <- exists?(file),
-         metadata = Exiffer.parse(file),
-         {:ok, entry} <- gps_entry(file, metadata) do
-      {:ok, gps} = GPS.from_entry(entry)
+         %JPEG{} = jpeg <- Exiffer.parse(file),
+         {:ok, entry} <- gps_entry(file, jpeg),
+         {:ok, gps} = GPS.from_entry(entry) do
       :ok = Rewrite.set_gps(file, file, gps)
     end
   end
@@ -31,8 +32,8 @@ defmodule ExifferCLI.FixGPS do
     end
   end
 
-  defp gps_entry(file, metadata) do
-    case Rewrite.gps_entry(metadata) do
+  defp gps_entry(file, jpeg) do
+    case JPEG.gps_entry(jpeg) do
       {:ok, entry} ->
         {:ok, entry}
 
