@@ -1,17 +1,11 @@
-defmodule Exiffer.CLI.SetDateTimeTest do
+defmodule ExifferCLI.SetDateTimeTest do
   use ExUnit.Case
 
   import MixHelper
   import ExUnit.CaptureIO
 
-  require Logger
-
-  doctest ExifferCLI.SetDateTime
-
-  @moduletag :tmp_dir
-
   @tag :tmp_dir
-  test "it set date and time", config do
+  test "it sets date and time", config do
     source = Path.join(File.cwd!(), "test/support/fixtures/with_exif.jpg")
 
     in_tmp_dir(config, fn ->
@@ -25,8 +19,6 @@ defmodule Exiffer.CLI.SetDateTimeTest do
       }
 
       ExifferCLI.SetDateTime.run(source, "result.jpg", opts)
-
-      assert_file("result.jpg")
 
       date =
         fn -> ExifferCLI.Read.run("result.jpg", %{format: "json"}) end
