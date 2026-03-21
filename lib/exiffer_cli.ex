@@ -4,12 +4,16 @@ defmodule ExifferCLI do
   """
   use Application
 
-  alias __MODULE__.{FixGPS, Read, SetDateTime, SetGPS}
+  alias __MODULE__.{FixGPS, HasGPS, Read, SetDateTime, SetGPS}
 
   @command_definitions [
     %{
       description: "fix errors in GPS metadata",
       commands: ["fix-gps", :file]
+    },
+    %{
+      description: "returns non-error (0) if the file has GPS metadata",
+      commands: ["has-gps", :file]
     },
     %{
       description: "set date and time in image metadata",
@@ -65,6 +69,14 @@ defmodule ExifferCLI do
 
   defp handle_command({:ok, %HelpfulOptions.ParsedCommand{commands: ["fix-gps", file]}}) do
     FixGPS.run(file)
+  end
+
+  defp handle_command({:ok, %HelpfulOptions.ParsedCommand{commands: ["has-gps", file]}}) do
+    if HasGPS.run(file) do
+      System.halt(0)
+    else
+      System.halt(1)
+    end
   end
 
   defp handle_command(
